@@ -1081,14 +1081,17 @@ class ProjectDao {
         dslContext: DSLContext,
         englishName: String,
         approver: String,
-        approvalStatus: Int
+        approvalStatus: Int,
+        expectedStatus: Int? = null
     ): Int {
         with(TProject.T_PROJECT) {
+            val conditions = mutableListOf(ENGLISH_NAME.eq(englishName))
+            expectedStatus?.let { conditions.add(APPROVAL_STATUS.eq(it)) }
             return dslContext.update(this)
                 .set(APPROVAL_STATUS, approvalStatus)
                 .set(APPROVER, approver)
                 .set(APPROVAL_TIME, LocalDateTime.now())
-                .where(ENGLISH_NAME.eq(englishName))
+                .where(conditions)
                 .execute()
         }
     }
